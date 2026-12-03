@@ -1,0 +1,28 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: watin-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: watin
+      MONGO_INITDB_ROOT_PASSWORD: watin123
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  mongo-express:
+    image: mongo-express:1
+    container_name: watin-mongo-express
+    restart: unless-stopped
+    depends_on: [mongo]
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: watin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: watin123
+      ME_CONFIG_MONGODB_URL: mongodb://watin:watin123@mongo:27017/
+      ME_CONFIG_BASICAUTH: "false"
+
+volumes:
+  mongo_data:

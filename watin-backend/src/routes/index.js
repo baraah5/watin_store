@@ -1,0 +1,17 @@
+const router = require('express').Router();
+
+router.get('/health', (req, res) => res.json({ success: true, status: 'ok' }));
+router.use('/auth', require('./auth.routes'));
+
+// Public storefront
+router.use('/settings', require('./settings.routes'));
+router.use('/categories', require('./category.routes'));
+router.use('/products', require('./product.routes'));
+
+// Admin
+router.use('/admin/categories', require('./category.routes').admin);
+router.use('/admin/products', require('./product.routes').admin);
+
+// Next sprints: orders, receipts, dashboard, notifications
+
+module.exports = router;
