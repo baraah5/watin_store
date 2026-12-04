@@ -11,3 +11,5 @@ export const MinusIcon = (p) => (<svg {...base} {...p}><path d="M5 12h14" /></sv
 export const BagIcon = (p) => (<svg {...base} {...p}><path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V6.5a3 3 0 016 0V8" /></svg>);
 export const HangerIcon = (p) => (<svg {...base} strokeWidth={1.4} {...p}><path d="M12 7.5a2 2 0 10-2-2" /><path d="M12 7.5v2.2L3.6 15.4a1.6 1.6 0 00.9 2.9h15a1.6 1.6 0 00.9-2.9L12 9.7" /></svg>);
 export const PhoneIcon = (p) => (<svg {...base} {...p}><path d="M5 4h3.5l1.5 4-2 1.3a11 11 0 005.7 5.7L15 13l4 1.5V18a2 2 0 01-2 2A13 13 0 013 6a2 2 0 012-2z" /></svg>);
+
+export const TrashIcon = (p) => (<svg {...base} {...p}><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6" /></svg>);

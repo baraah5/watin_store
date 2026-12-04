@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useApp } from './Providers';
+import { useFavorites } from '@/context/FavoritesContext';
 import { assetUrl } from '@/lib/api';
 import ColorDot from './ColorDot';
 import ImagePlaceholder from './ImagePlaceholder';
@@ -11,11 +12,14 @@ const MAX_SIZES = 4;
 
 export default function ProductCard({ product }) {
   const { t, pick, price } = useApp();
+  const { toggleFavorite, isFavorite } = useFavorites();
+  
   const title = pick(product.title);
   const img = assetUrl(product.images?.[0]?.url);
   const colors = product.colors || [];
   const sizes = product.sizes || [];
   const href = `/products/${product._id}`;
+  const isFav = isFavorite(product._id);
 
   return (
     <article className="flex flex-col">
@@ -35,15 +39,14 @@ export default function ProductCard({ product }) {
           </span>
         )}
 
-        {/* Favorites are enabled in the next sprint */}
+        {/* تفعيل زر المفضلة */}
         <button
           type="button"
-          disabled
-          aria-label={`${t('product.favorite')} (${t('product.soon')})`}
-          title={t('product.soon')}
-          className="absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-700 shadow-sm disabled:cursor-not-allowed disabled:text-brand-300"
+          onClick={() => toggleFavorite(product)}
+          aria-label={t('product.favorite')}
+          className={`absolute end-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm transition-colors ${isFav ? 'text-brand-500' : 'text-brand-300 hover:text-brand-500'}`}
         >
-          <HeartIcon width={18} height={18} />
+          <HeartIcon width={18} height={18} className={isFav ? 'fill-current' : ''} />
         </button>
       </div>
 

@@ -2,6 +2,8 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { dictionaries } from '@/lib/i18n';
 import { formatPrice, pick as pickLang } from '@/lib/format';
+import { CartProvider } from '@/context/CartContext';
+import { FavoritesProvider } from '@/context/FavoritesContext';
 
 const AppContext = createContext(null);
 
@@ -33,7 +35,15 @@ export function Providers({ initialLang, initialSettings, children }) {
     };
   }, [lang, settings, setLang]);
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      <CartProvider>
+        <FavoritesProvider>
+          {children}
+        </FavoritesProvider>
+      </CartProvider>
+    </AppContext.Provider>
+  );
 }
 
 export const useApp = () => useContext(AppContext);

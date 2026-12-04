@@ -1,60 +1,54 @@
 'use client';
 import { useApp } from './Providers';
-import { BagIcon, HangerIcon } from './Icons';
-
-const g = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.3, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
-
-const DressIcon = (p) => (
-  <svg {...g} {...p}>
-    <path d="M9 3l1.5 6L8 12 4 21h16l-4-9-2.5-3L15 3" />
-    <path d="M10.5 9c.9.9 2.1.9 3 0" />
-    <path d="M8 12h8" />
-  </svg>
-);
-const BlouseIcon = (p) => (
-  <svg {...g} {...p}>
-    <path d="M8 4L3 7l2 4 3-1.5V20h8V9.5l3 1.5 2-4-5-3c-.5 1.2-1.7 2-4 2S8.5 5.2 8 4z" />
-  </svg>
-);
-const TrousersIcon = (p) => (
-  <svg {...g} {...p}>
-    <path d="M7 3h10l1 18h-4.5L12 11l-1.5 10H6L7 3z" />
-    <path d="M7 6.5h10" />
-  </svg>
-);
-
-// Clothing-store motifs shown in circles (decorative)
-const ITEMS = [
-  { Icon: DressIcon, box: 'bg-brand-50 text-brand-700' },
-  { Icon: BlouseIcon, box: 'bg-brand-300 text-brand-900' },
-  { Icon: HangerIcon, box: 'bg-brand-500 text-white' },
-  { Icon: TrousersIcon, box: 'bg-brand-100 text-brand-700' },
-  { Icon: BagIcon, box: 'bg-white text-brand-900' },
-];
 
 export default function Hero() {
-  const { t, pick, settings } = useApp();
+  const { t } = useApp();
+
   return (
-    <section className="bg-brand-900 text-white">
-      <div className="container-page flex flex-col items-start justify-between gap-10 py-12 sm:py-16 md:flex-row md:items-center">
-        <div className="max-w-xl">
-          <h1 className="text-5xl font-semibold leading-tight sm:text-7xl">{pick(settings.storeName)}</h1>
-          <p className="mt-4 max-w-md text-lg leading-relaxed text-brand-100">{t('hero.tagline')}</p>
-          <a href="#catalog" className="btn mt-7 bg-white px-6 py-3 text-brand-900 hover:bg-brand-100">
-            {t('hero.cta')}
-          </a>
+    <section className="relative overflow-hidden bg-[#F8F6FC] py-16 lg:py-24">
+      <div className="container-page relative grid lg:grid-cols-2 gap-12 items-center">
+        
+        {/* النصوص */}
+        <div className="text-center lg:text-start order-2 lg:order-1">
+          <span className="inline-flex items-center gap-2 rounded-full bg-brand-100 px-4 py-1.5 text-sm font-medium text-brand-700">
+            ✨ {t('hero.badge')}
+          </span>
+          
+          <h1 className="mt-6 text-5xl font-bold leading-tight text-brand-900 sm:text-6xl lg:text-7xl">
+            {t('hero.title.line1')} <br />
+            <span className="text-brand-500">{t('hero.title.line2')}</span>
+          </h1>
+          
+          <p className="mt-6 max-w-md mx-auto lg:mx-0 text-lg text-muted leading-relaxed">
+            {t('hero.desc')}
+          </p>
+          
+          <div className="mt-8 flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start">
+            <a href="#catalog" className="btn btn-primary px-8 py-3.5 text-base rounded-full">
+              {t('hero.shopNow')} ←
+            </a>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 pb-3 sm:gap-3" aria-hidden="true">
-          {ITEMS.map(({ Icon, box }, i) => (
-            <span
-              key={i}
-              className={`flex h-14 w-14 items-center justify-center rounded-full sm:h-24 sm:w-24 ${box} ${i % 2 === 1 ? '-translate-y-3 sm:-translate-y-5' : ''}`}
-            >
-              <Icon className="h-7 w-7 sm:h-12 sm:w-12" />
-            </span>
-          ))}
+        {/* الصورة */}
+        <div className="relative order-1 lg:order-2 flex justify-center lg:justify-end">
+          <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-brand-100/50 rounded-full blur-3xl" />
+          
+          <div className="relative w-full max-w-md aspect-[4/5] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white">
+            <img 
+              src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1000&auto=format&fit=crop" 
+              alt="Fashion Model"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          
+          <div className="absolute top-10 right-10 text-brand-500 animate-pulse">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+            </svg>
+          </div>
         </div>
+
       </div>
     </section>
   );

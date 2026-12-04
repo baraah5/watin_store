@@ -3,6 +3,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from './Providers';
+import { useCart } from '@/context/CartContext';
+import { useFavorites } from '@/context/FavoritesContext';
 import { assetUrl } from '@/lib/api';
 import ColorDot from './ColorDot';
 import ImagePlaceholder from './ImagePlaceholder';
@@ -12,6 +14,8 @@ const MAX_QTY = 10;
 
 export default function ProductView({ product }) {
   const { t, pick, price } = useApp();
+  const { addToCart } = useCart();
+  const { toggleFavorite, isFavorite } = useFavorites();
   const router = useRouter();
 
   const images = (product.images || []).map((i) => assetUrl(i.url));
@@ -23,13 +27,29 @@ export default function ProductView({ product }) {
   const [colorHex, setColorHex] = useState(colors[0]?.hex || '');
   const [size, setSize] = useState('');
   const [qty, setQty] = useState(1);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const selectedColor = colors.find((c) => c.hex === colorHex);
   const fabric = pick(product.fabric);
   const description = pick(product.description);
   const caption = pick(product.caption);
+  const isFav = isFavorite(product._id);
 
   const back = () => (window.history.length > 1 ? router.back() : router.push('/'));
+
+  const handleAddToCart = () => {
+    // التحقق من اختيار المقاس لو المنتج ليه مقاسات
+    if (sizes.length > 0 && !size) {
+      setErrorMsg(t('product.selectSizeError'));
+      return;
+    }
+    
+    setErrorMsg('');
+    addToCart(product, selectedColor, size, qty);
+    
+    // تأثير بصري بسيط (اختياري)
+    alert(t('product.addedToCart') || 'تمت الإضافة للسلة بنجاح!'); 
+  };
 
   return (
     <div className="container-page pt-6">
@@ -119,7 +139,7 @@ export default function ProductView({ product }) {
                       key={s}
                       type="button"
                       aria-pressed={size === s}
-                      onClick={() => setSize(size === s ? '' : s)}
+                      onClick={() => { setSize(size === s ? '' : s); setErrorMsg(''); }}
                       className={`min-w-[3rem] rounded-md border px-4 py-2 text-sm transition-colors ${
                         size === s ? 'border-brand-900 bg-brand-900 text-white' : 'border-line bg-white text-ink hover:border-brand-300'
                       }`}
@@ -144,19 +164,30 @@ export default function ProductView({ product }) {
               </div>
             </div>
 
-            {/* Cart and favorites are enabled in the next sprint */}
+            {errorMsg && <p className="text-sm text-red-500 font-medium">{errorMsg}</p>}
+
+            {/* تفعيل الأزرار */}
             <div>
               <div className="flex flex-wrap gap-3">
-                <button type="button" disabled title={t('product.soon')} className="btn btn-primary px-6 py-3">
+                <button 
+                  type="button" 
+                  onClick={handleAddToCart}
+                  disabled={!product.inStock}
+                  className="btn btn-primary px-6 py-3 disabled:opacity-50"
+                >
                   <BagIcon width={18} height={18} />
                   {t('product.addToCart')}
                 </button>
-                <button type="button" disabled title={t('product.soon')} className="btn btn-outline px-6 py-3">
-                  <HeartIcon width={18} height={18} />
-                  {t('product.favorite')}
+                
+                <button 
+                  type="button" 
+                  onClick={() => toggleFavorite(product)}
+                  className={`btn px-6 py-3 border ${isFav ? 'bg-brand-50 border-brand-500 text-brand-700' : 'btn-outline'}`}
+                >
+                  <HeartIcon width={18} height={18} className={isFav ? 'fill-brand-500' : ''} />
+                  {isFav ? t('fav.inList') : t('product.favorite')}
                 </button>
               </div>
-              <p className="mt-3 text-xs text-muted">{t('product.soonNote')}</p>
             </div>
           </div>
         </div>
