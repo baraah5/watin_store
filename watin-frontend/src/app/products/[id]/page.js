@@ -1,5 +1,9 @@
 import ProductDetails from '@/components/ProductDetails';
 
 export default function ProductPage({ params }) {
-  return <ProductDetails id={params.id} />;
+  return (
+    <div className="py-8">
+      <ProductDetails id={params.id} />
+    </div>
+  );
 }

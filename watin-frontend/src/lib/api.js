@@ -32,3 +32,25 @@ export async function apiGet(path, params, { signal, retries = 2 } = {}) {
     }
   }
 }
+
+// POST request (supports FormData for file uploads)
+export async function apiPost(path, body, { signal } = {}) {
+  const url = `${API_URL}/api${path}`;
+  const isFormData = body instanceof FormData;
+  
+  const headers = {};
+  if (!isFormData) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers,
+    body: isFormData ? body : JSON.stringify(body),
+    signal,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(data.message || 'Request failed', res.status);
+  return data;
+}

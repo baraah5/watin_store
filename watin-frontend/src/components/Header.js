@@ -30,10 +30,11 @@ export default function Header() {
 
         {/* Navigation Links */}
         <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-ink">
-          <Link href="/" className="text-brand-700 border-b-2 border-brand-700 pb-1">{t('nav.home')}</Link>
-          <Link href="/products" className="hover:text-brand-700 transition">{t('nav.fabrics')}</Link>
-          <Link href="/contact" className="hover:text-brand-700 transition">{t('nav.contact')}</Link>
-          {/* <span className="text-muted text-xs font-normal border-s border-line ps-4">{t('nav.location')}</span> */}
+            <Link href="/" className="text-brand-700 border-b-2 border-brand-700 pb-1">{t('nav.home')}</Link>
+            {/* غيرنا اللينك ده عشان ينزل للكتالوج */}
+            <Link href="/#catalog" scroll={true} className="hover:text-brand-700 transition">{t('nav.fabrics')}</Link>
+            <Link href="/contact" className="hover:text-brand-700 transition">{t('nav.contact')}</Link>
+            {/* <span className="text-muted text-xs font-normal border-s border-line ps-4">{t('nav.location')}</span> */}
         </nav>
 
         {/* Search Bar */}

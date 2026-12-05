@@ -4,6 +4,7 @@ import { dictionaries } from '@/lib/i18n';
 import { formatPrice, pick as pickLang } from '@/lib/format';
 import { CartProvider } from '@/context/CartContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
+import { ToastProvider } from '@/context/ToastContext';
 
 const AppContext = createContext(null);
 
@@ -39,7 +40,9 @@ export function Providers({ initialLang, initialSettings, children }) {
     <AppContext.Provider value={value}>
       <CartProvider>
         <FavoritesProvider>
-          {children}
+          <ToastProvider>
+            {children}
+          </ToastProvider>
         </FavoritesProvider>
       </CartProvider>
     </AppContext.Provider>

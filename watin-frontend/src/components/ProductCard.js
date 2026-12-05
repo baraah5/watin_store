@@ -22,12 +22,12 @@ export default function ProductCard({ product }) {
   const isFav = isFavorite(product._id);
 
   return (
-    <article className="flex flex-col">
+    <article className="group flex flex-col transition-all duration-300 hover:-translate-y-2">
       <div className="relative">
         <Link href={href} className="block aspect-[4/5] overflow-hidden rounded-2xl bg-brand-50" tabIndex={-1} aria-hidden="true">
           {img ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={img} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
           ) : (
             <ImagePlaceholder seed={product._id} />
           )}
@@ -39,7 +39,7 @@ export default function ProductCard({ product }) {
           </span>
         )}
 
-        {/* تفعيل زر المفضلة */}
+        {/* زر المفضلة */}
         <button
           type="button"
           onClick={() => toggleFavorite(product)}

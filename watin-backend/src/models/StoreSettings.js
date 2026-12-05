@@ -19,7 +19,7 @@ const storeSettingsSchema = new mongoose.Schema(
     contact: { phone: String, email: String, whatsapp: String, address: String },
     paymentMethods: {
       jawwal_pay: paymentMethodSchema,
-      paypal: paymentMethodSchema,
+      palpay: paymentMethodSchema,
       bank_of_palestine: paymentMethodSchema,
     },
   },

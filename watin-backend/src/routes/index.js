@@ -8,6 +8,8 @@ router.use('/settings', require('./settings.routes'));
 router.use('/categories', require('./category.routes'));
 router.use('/products', require('./product.routes'));
 
+router.use('/orders', require('./order.routes'));
+
 // Admin
 router.use('/admin/categories', require('./category.routes').admin);
 router.use('/admin/products', require('./product.routes').admin);

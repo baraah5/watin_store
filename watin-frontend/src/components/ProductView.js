@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useApp } from './Providers';
 import { useCart } from '@/context/CartContext';
 import { useFavorites } from '@/context/FavoritesContext';
+import { useToast } from '@/context/ToastContext';
 import { assetUrl } from '@/lib/api';
 import ColorDot from './ColorDot';
 import ImagePlaceholder from './ImagePlaceholder';
@@ -16,6 +17,7 @@ export default function ProductView({ product }) {
   const { t, pick, price } = useApp();
   const { addToCart } = useCart();
   const { toggleFavorite, isFavorite } = useFavorites();
+  const { addToast } = useToast();
   const router = useRouter();
 
   const images = (product.images || []).map((i) => assetUrl(i.url));
@@ -47,8 +49,8 @@ export default function ProductView({ product }) {
     setErrorMsg('');
     addToCart(product, selectedColor, size, qty);
     
-    // تأثير بصري بسيط (اختياري)
-    alert(t('product.addedToCart') || 'تمت الإضافة للسلة بنجاح!'); 
+    // إظهار الإشعار الجديد
+    addToast(t('product.addedToCart') || 'تمت الإضافة للسلة بنجاح!');
   };
 
   return (

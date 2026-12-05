@@ -8,7 +8,8 @@ const ORDER_STATUSES = [
   'completed',
   'cancelled',
 ];
-const PAYMENT_METHODS = ['jawwal_pay', 'paypal', 'bank_of_palestine'];
+// التعديل هنا: ضفنا palpay
+const PAYMENT_METHODS = ['jawwal_pay', 'palpay', 'bank_of_palestine'];
 
 // Snapshot of product at purchase time (prices/titles may change later)
 const orderItemSchema = new mongoose.Schema({
