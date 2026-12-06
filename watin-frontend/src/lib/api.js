@@ -54,3 +54,32 @@ export async function apiPost(path, body, { signal } = {}) {
   if (!res.ok) throw new ApiError(data.message || 'Request failed', res.status);
   return data;
 }
+
+// PATCH request (for updates)
+export async function apiPatch(path, body, { signal } = {}) {
+  const url = `${API_URL}/api${path}`;
+  const isFormData = body instanceof FormData;
+  
+  const headers = {};
+  if (!isFormData) headers['Content-Type'] = 'application/json';
+
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers,
+    body: isFormData ? body : JSON.stringify(body),
+    signal,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(data.message || 'Request failed', res.status);
+  return data;
+}
+
+// DELETE request
+export async function apiDelete(path, { signal } = {}) {
+  const url = `${API_URL}/api${path}`;
+  const res = await fetch(url, { method: 'DELETE', signal });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(data.message || 'Request failed', res.status);
+  return data;
+}

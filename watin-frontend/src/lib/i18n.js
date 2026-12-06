@@ -109,6 +109,21 @@ export const dictionaries = {
 
     'contact.title': 'تواصل معنا',
     'contact.desc': 'يسعدنا تواصلك معنا في أي وقت. يمكنك الاتصال بنا أو مراسلتنا.',
+
+    'admin.title': 'لوحة التحكم',
+    'admin.categories': 'التصنيفات',
+    'admin.products': 'المنتجات',
+    'admin.addCategory': 'إضافة تصنيف',
+    'admin.addProduct': 'إضافة منتج',
+    'admin.nameAr': 'الاسم (عربي)',
+    'admin.nameEn': 'الاسم (إنجليزي)',
+    'admin.save': 'حفظ',
+    'admin.cancel': 'إلغاء',
+    'admin.delete': 'حذف',
+    'admin.edit': 'تعديل',
+    'admin.publish': 'نشر',
+    'admin.unpublish': 'إخفاء',
+    'admin.confirmDelete': 'هل أنت متأكد من الحذف؟',
   },
 
   en: {
@@ -221,5 +236,20 @@ export const dictionaries = {
 
     'contact.title': 'Contact Us',
     'contact.desc': 'We are happy to hear from you at any time. You can call or email us.',
+
+    'admin.title': 'Admin Dashboard',
+    'admin.categories': 'Categories',
+    'admin.products': 'Products',
+    'admin.addCategory': 'Add Category',
+    'admin.addProduct': 'Add Product',
+    'admin.nameAr': 'Name (Arabic)',
+    'admin.nameEn': 'Name (English)',
+    'admin.save': 'Save',
+    'admin.cancel': 'Cancel',
+    'admin.delete': 'Delete',
+    'admin.edit': 'Edit',
+    'admin.publish': 'Publish',
+    'admin.unpublish': 'Unpublish',
+    'admin.confirmDelete': 'Are you sure you want to delete?',
   },
 };

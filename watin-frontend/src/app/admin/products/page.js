@@ -1,0 +1,84 @@
+'use client';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useApp } from '@/components/Providers';
+import { apiGet, apiPatch, apiDelete } from '@/lib/api';
+import { assetUrl } from '@/lib/api';
+import { TrashIcon, PlusIcon } from '@/components/Icons';
+
+export default function AdminProductsPage() {
+  const { t, pick, price } = useApp();
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchProducts = () => {
+    setLoading(true);
+    apiGet('/admin/products').then(res => setProducts(res.products)).catch(console.error).finally(() => setLoading(false));
+  };
+
+  useEffect(() => { fetchProducts(); }, []);
+
+  const handleTogglePublish = async (id, currentStatus) => {
+    try {
+      await apiPatch(`/admin/products/${id}/publish`, { isPublished: !currentStatus });
+      fetchProducts();
+    } catch (err) { alert(err.message); }
+  };
+
+  const handleDelete = async (id) => {
+    if (!confirm(t('admin.confirmDelete'))) return;
+    try {
+      await apiDelete(`/admin/products/${id}`);
+      fetchProducts();
+    } catch (err) { alert(err.message); }
+  };
+
+  return (
+    <div className="container-page py-12">
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-semibold text-brand-900">{t('admin.products')}</h1>
+        <Link href="/admin/products/new" className="btn btn-primary">
+          <PlusIcon width={18} height={18} /> {t('admin.addProduct')}
+        </Link>
+      </div>
+
+      {loading ? <p>Loading...</p> : (
+        <div className="overflow-x-auto rounded-2xl border border-line">
+          <table className="w-full text-sm text-start">
+            <thead className="bg-brand-50 text-brand-900 border-b border-line">
+              <tr>
+                <th className="p-4 text-start">Product</th>
+                <th className="p-4 text-start">Price</th>
+                <th className="p-4 text-start">Status</th>
+                <th className="p-4 text-start">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map(p => (
+                <tr key={p._id} className="border-b border-line last:border-0 hover:bg-brand-50/50">
+                  <td className="p-4 flex items-center gap-3">
+                    <img src={assetUrl(p.images?.[0]?.url) || '/placeholder.png'} alt="" className="h-10 w-10 rounded object-cover bg-brand-100" />
+                    <span className="font-medium">{pick(p.title)}</span>
+                  </td>
+                  <td className="p-4">{price(p.price)}</td>
+                  <td className="p-4">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${p.isPublished ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
+                      {p.isPublished ? 'Published' : 'Draft'}
+                    </span>
+                  </td>
+                  <td className="p-4 flex gap-2">
+                    <button onClick={() => handleTogglePublish(p._id, p.isPublished)} className="text-brand-500 hover:text-brand-700 font-medium text-xs">
+                      {p.isPublished ? t('admin.unpublish') : t('admin.publish')}
+                    </button>
+                    <Link href={`/admin/products/${p._id}`} className="text-muted hover:text-brand-700 font-medium text-xs">{t('admin.edit')}</Link>
+                    <button onClick={() => handleDelete(p._id)} className="text-muted hover:text-red-500"><TrashIcon width={16} height={16} /></button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

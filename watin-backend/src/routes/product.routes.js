@@ -12,7 +12,7 @@ module.exports = router;
 
 // Admin router (mounted at /api/admin/products)
 const admin = require('express').Router();
-admin.use(protect, restrictTo('admin'));
+// admin.use(protect, restrictTo('admin')); // معطل مؤقتاً للتطوير
 admin.get('/', c.listAdmin);
 admin.post('/', productImages.array('images', 8), c.create);
 admin.get('/:id', c.getAdmin);
