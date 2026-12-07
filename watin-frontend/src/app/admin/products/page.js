@@ -2,8 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/components/Providers';
-import { apiGet, apiPatch, apiDelete } from '@/lib/api';
-import { assetUrl } from '@/lib/api';
+import { apiGet, apiPatch, apiDelete, assetUrl } from '@/lib/api';
 import { TrashIcon, PlusIcon } from '@/components/Icons';
 
 export default function AdminProductsPage() {
@@ -35,6 +34,13 @@ export default function AdminProductsPage() {
 
   return (
     <div className="container-page py-12">
+      {/* شريط التنقل */}
+      <div className="flex gap-6 mb-8 border-b border-line pb-4">
+        <Link href="/admin/products" className="font-medium text-brand-700 border-b-2 border-brand-700 pb-4 -mb-4">المنتجات</Link>
+        <Link href="/admin/categories" className="font-medium text-muted hover:text-brand-700 transition">التصنيفات</Link>
+        <Link href="/admin/orders" className="font-medium text-muted hover:text-brand-700 transition">الطلبات</Link>
+      </div>
+
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-semibold text-brand-900">{t('admin.products')}</h1>
         <Link href="/admin/products/new" className="btn btn-primary">
@@ -57,7 +63,9 @@ export default function AdminProductsPage() {
               {products.map(p => (
                 <tr key={p._id} className="border-b border-line last:border-0 hover:bg-brand-50/50">
                   <td className="p-4 flex items-center gap-3">
-                    <img src={assetUrl(p.images?.[0]?.url) || '/placeholder.png'} alt="" className="h-10 w-10 rounded object-cover bg-brand-100" />
+                    <div className="h-10 w-10 rounded overflow-hidden bg-brand-100 flex-shrink-0">
+                      {p.images?.[0]?.url && <img src={assetUrl(p.images[0].url)} alt="" className="h-full w-full object-cover" />}
+                    </div>
                     <span className="font-medium">{pick(p.title)}</span>
                   </td>
                   <td className="p-4">{price(p.price)}</td>
@@ -66,7 +74,7 @@ export default function AdminProductsPage() {
                       {p.isPublished ? 'Published' : 'Draft'}
                     </span>
                   </td>
-                  <td className="p-4 flex gap-2">
+                  <td className="p-4 flex gap-3 items-center">
                     <button onClick={() => handleTogglePublish(p._id, p.isPublished)} className="text-brand-500 hover:text-brand-700 font-medium text-xs">
                       {p.isPublished ? t('admin.unpublish') : t('admin.publish')}
                     </button>

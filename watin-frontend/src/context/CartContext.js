@@ -8,7 +8,6 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // 1. تحميل السلة من الذاكرة عند أول فتح
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
@@ -19,29 +18,24 @@ export function CartProvider({ children }) {
     setIsLoaded(true);
   }, []);
 
-  // 2. حفظ السلة في الذاكرة عند أي تغيير
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     }
   }, [items, isLoaded]);
 
-  // 3. إضافة عنصر للسلة
   const addToCart = (product, color, size, quantity) => {
     setItems((prev) => {
-      // هل المنتج موجود بنفس اللون والمقاس؟
       const existing = prev.find(
         (i) => i._id === product._id && i.color?.hex === color?.hex && i.size === size
       );
 
       if (existing) {
-        // زيادة الكمية لو موجود
         return prev.map((i) =>
           i === existing ? { ...i, quantity: i.quantity + quantity } : i
         );
       }
 
-      // إضافة جديد
       return [
         ...prev,
         {
@@ -49,7 +43,7 @@ export function CartProvider({ children }) {
           title: product.title,
           image: product.images?.[0]?.url,
           price: product.price,
-          color: color || null,
+          color: color ? { name: color.name, hex: color.hex } : null,
           size: size || null,
           quantity,
         },
@@ -57,7 +51,6 @@ export function CartProvider({ children }) {
     });
   };
 
-  // 4. تحديث الكمية
   const updateQuantity = (id, colorHex, size, newQty) => {
     if (newQty < 1) return;
     setItems((prev) =>
@@ -69,14 +62,12 @@ export function CartProvider({ children }) {
     );
   };
 
-  // 5. إزالة عنصر
   const removeItem = (id, colorHex, size) => {
     setItems((prev) =>
       prev.filter((i) => !(i._id === id && i.color?.hex === colorHex && i.size === size))
     );
   };
 
-  // 6. تفريغ السلة
   const clearCart = () => setItems([]);
 
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);

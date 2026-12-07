@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { dictionaries } from '@/lib/i18n';
-import { formatPrice, pick as pickLang } from '@/lib/format';
+import { formatPrice, pick as pickLang, getColorName } from '@/lib/format';
 import { CartProvider } from '@/context/CartContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
 import { ToastProvider } from '@/context/ToastContext';
@@ -33,6 +33,10 @@ export function Providers({ initialLang, initialSettings, children }) {
       },
       pick: (obj) => pickLang(obj, lang),
       price: (amount) => formatPrice(amount, settings.currency, lang),
+      colorName: (hex) => {
+        const name = getColorName(hex);
+        return lang === 'ar' ? name.ar : name.en;
+      },
     };
   }, [lang, settings, setLang]);
 

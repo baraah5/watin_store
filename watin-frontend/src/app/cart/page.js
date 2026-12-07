@@ -7,7 +7,7 @@ import ImagePlaceholder from '@/components/ImagePlaceholder';
 import { TrashIcon, MinusIcon, PlusIcon, BagIcon, ChevronIcon } from '@/components/Icons';
 
 export default function CartPage() {
-  const { t, pick, price } = useApp();
+  const { t, pick, price, colorName } = useApp();
   const { items, updateQuantity, removeItem, totalPrice } = useCart();
 
   if (items.length === 0) {
@@ -47,19 +47,27 @@ export default function CartPage() {
                         <TrashIcon width={18} height={18} />
                       </button>
                     </div>
-                    <div className="mt-1 flex gap-3 text-sm text-muted">
-                      {item.color && <span>{t('product.color')}: {pick(item.color.name)}</span>}
-                      {item.size && <span>{t('product.size')}: {item.size}</span>}
+                    <div className="mt-1 flex gap-3 text-sm text-muted flex-wrap">
+                      {item.color && (
+                        <span className="flex items-center gap-1.5">
+                          {t('product.color')}: 
+                          <span className="font-medium text-ink">
+                            {pick(item.color.name) || colorName(item.color.hex)}
+                          </span>
+                          {item.color.hex && <span className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: item.color.hex }} />}
+                        </span>
+                      )}
+                      {item.size && <span>{t('product.size')}: <span className="font-medium text-ink">{item.size}</span></span>}
                     </div>
                   </div>
                   
                   <div className="mt-4 flex items-center justify-between">
                     <div className="inline-flex items-center rounded-full border border-line">
-                      <button onClick={() => updateQuantity(item._id, item.color?.hex, item.size, item.quantity - 1)} disabled={item.quantity <= 1} className="flex h-8 w-8 items-center justify-center text-brand-700 rounded-full hover:bg-brand-50 disabled:text-brand-200">
+                      <button onClick={() => updateQuantity(item._id, item.color?.hex, item.size, item.quantity - 1)} disabled={item.quantity <= 1} className="flex h-8 w-8 items-center justify-center text-brand-700 hover:bg-brand-50 disabled:text-brand-200">
                         <MinusIcon width={14} height={14} />
                       </button>
                       <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item._id, item.color?.hex, item.size, item.quantity + 1)} className="flex h-8 w-8 items-center justify-center text-brand-700 rounded-full hover:bg-brand-50">
+                      <button onClick={() => updateQuantity(item._id, item.color?.hex, item.size, item.quantity + 1)} className="flex h-8 w-8 items-center justify-center text-brand-700 hover:bg-brand-50">
                         <PlusIcon width={14} height={14} />
                       </button>
                     </div>

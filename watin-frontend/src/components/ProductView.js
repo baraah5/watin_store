@@ -40,16 +40,13 @@ export default function ProductView({ product }) {
   const back = () => (window.history.length > 1 ? router.back() : router.push('/'));
 
   const handleAddToCart = () => {
-    // التحقق من اختيار المقاس لو المنتج ليه مقاسات
     if (sizes.length > 0 && !size) {
       setErrorMsg(t('product.selectSizeError'));
       return;
     }
     
     setErrorMsg('');
-    addToCart(product, selectedColor, size, qty);
-    
-    // إظهار الإشعار الجديد
+    addToCart(product, selectedColor || null, size, qty);
     addToast(t('product.addedToCart') || 'تمت الإضافة للسلة بنجاح!');
   };
 
@@ -65,7 +62,6 @@ export default function ProductView({ product }) {
         <div>
           <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-brand-50">
             {images[active] ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={images[active]} alt={title} className="h-full w-full object-cover" />
             ) : (
               <ImagePlaceholder seed={product._id} label={t('product.noImage')} />
@@ -82,7 +78,6 @@ export default function ProductView({ product }) {
                     aria-current={i === active}
                     className={`block h-20 w-16 overflow-hidden rounded-lg border-2 ${i === active ? 'border-brand-500' : 'border-transparent'}`}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={src} alt="" className="h-full w-full object-cover" />
                   </button>
                 </li>
@@ -168,7 +163,6 @@ export default function ProductView({ product }) {
 
             {errorMsg && <p className="text-sm text-red-500 font-medium">{errorMsg}</p>}
 
-            {/* تفعيل الأزرار */}
             <div>
               <div className="flex flex-wrap gap-3">
                 <button 

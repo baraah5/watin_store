@@ -1,13 +1,28 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { useApp } from '@/components/Providers';
 import { apiGet, apiPost, apiPatch } from '@/lib/api';
 import { PlusIcon, TrashIcon } from '@/components/Icons';
 import { useToast } from '@/context/ToastContext';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
+
+// قائمة الألوان الجاهزة
+const PRESET_COLORS = [
+  { hex: '#000000', nameAr: 'أسود', nameEn: 'Black' },
+  { hex: '#FFFFFF', nameAr: 'أبيض', nameEn: 'White' },
+  { hex: '#F5F5DC', nameAr: 'بيج', nameEn: 'Beige' },
+  { hex: '#FF0000', nameAr: 'أحمر', nameEn: 'Red' },
+  { hex: '#0000FF', nameAr: 'أزرق', nameEn: 'Blue' },
+  { hex: '#008000', nameAr: 'أخضر', nameEn: 'Green' },
+  { hex: '#FFFF00', nameAr: 'أصفر', nameEn: 'Yellow' },
+  { hex: '#800080', nameAr: 'بنفسجي', nameEn: 'Purple' },
+  { hex: '#FFC0CB', nameAr: 'وردي', nameEn: 'Pink' },
+  { hex: '#A52A2A', nameAr: 'بني', nameEn: 'Brown' },
+  { hex: '#808080', nameAr: 'رمادي', nameEn: 'Gray' },
+  { hex: '#FFA500', nameAr: 'برتقالي', nameEn: 'Orange' },
+];
 
 export default function ProductForm({ initialData = null, isEditing = false }) {
   const { t, pick } = useApp();
@@ -17,7 +32,7 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   
-  // حالة الفورم - لو في تعديل بناخد البيانات، لو إضافة بنبدأ فاضي
+  // حالة الفورم
   const [form, setForm] = useState({
     titleAr: initialData?.title?.ar || '', 
     titleEn: initialData?.title?.en || '',
@@ -34,11 +49,12 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
     isPublished: initialData?.isPublished || false,
   });
 
-  // حالة الصور الموجودة (للتعديل) والصور الجديدة
+  // حالة الصور
   const [existingImages, setExistingImages] = useState(initialData?.images || []);
   const [newImages, setNewImages] = useState([]);
 
-  // حالة إضافة لون جديد
+  // حالة إضافة لون مخصص
+  const [showCustomColor, setShowCustomColor] = useState(false);
   const [newColor, setNewColor] = useState({ hex: '#000000', nameAr: '', nameEn: '' });
 
   useEffect(() => {
@@ -57,10 +73,22 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
     }));
   };
 
-  const addColor = () => {
-    if (!newColor.hex) return;
+  // إضافة لون جاهز
+  const addPresetColor = (color) => {
+    // نتأكد إنه مش مضاف قبل كده
+    if (form.colors.some(c => c.hex.toLowerCase() === color.hex.toLowerCase())) return;
+    setForm(prev => ({ ...prev, colors: [...prev.colors, color] }));
+  };
+
+  // إضافة لون مخصص
+  const addCustomColor = () => {
+    if (!newColor.hex || !newColor.nameAr) {
+      addToast('الرجاء اختيار اللون وكتابة اسمه');
+      return;
+    }
     setForm(prev => ({ ...prev, colors: [...prev.colors, newColor] }));
     setNewColor({ hex: '#000000', nameAr: '', nameEn: '' });
+    setShowCustomColor(false);
   };
 
   const removeColor = (index) => {
@@ -101,7 +129,6 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
         isPublished: form.isPublished,
       };
 
-      // لو في تعديل، لازم نبعت الصور القديمة اللي اتشالت
       if (isEditing) {
         const removedKeys = initialData.images.filter(img => !existingImages.find(e => e.key === img.key)).map(img => img.key);
         if (removedKeys.length > 0) payload.removeImages = removedKeys;
@@ -127,7 +154,6 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      {/* نفس أقسام الفورم اللي عملناها قبل كده (المعلومات، المقاسات، الألوان، الصور، النشر) */}
       
       {/* 1. المعلومات الأساسية */}
       <section className="rounded-2xl border border-line p-6 space-y-4 bg-white">
@@ -201,32 +227,64 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
         </div>
       </section>
 
-      {/* 3. الألوان */}
+      {/* 3. الألوان (جديد) */}
       <section className="rounded-2xl border border-line p-6 bg-white">
-        <h2 className="text-lg font-medium text-brand-900 border-b border-line pb-2 mb-4">الألوان المتوفرة</h2>
-        <div className="flex flex-wrap gap-4 mb-4">
+        <div className="flex justify-between items-center border-b border-line pb-2 mb-4">
+          <h2 className="text-lg font-medium text-brand-900">الألوان المتوفرة</h2>
+          <button type="button" onClick={() => setShowCustomColor(!showCustomColor)} className="text-sm font-medium text-brand-500 hover:text-brand-700 flex items-center gap-1">
+            <PlusIcon width={16} height={16} /> لون مخصص
+          </button>
+        </div>
+
+        {/* الألوان المضافة حالياً */}
+        <div className="flex flex-wrap gap-3 mb-6">
+          {form.colors.length === 0 && <p className="text-sm text-muted">لم يتم إضافة ألوان بعد.</p>}
           {form.colors.map((c, i) => (
-            <div key={i} className="flex items-center gap-2 rounded-full border border-line p-1 px-3">
+            <div key={i} className="flex items-center gap-2 rounded-full border border-line p-1 px-3 bg-brand-50">
               <span className="h-4 w-4 rounded-full border border-black/10" style={{ backgroundColor: c.hex }} />
-              <span className="text-sm">{pick({ ar: c.nameAr, en: c.nameEn }) || c.hex}</span>
-              <button type="button" onClick={() => removeColor(i)} className="text-muted hover:text-red-500"><TrashIcon width={14} height={14} /></button>
+              <span className="text-sm font-medium">{pick({ ar: c.nameAr, en: c.nameEn }) || c.hex}</span>
+              <button type="button" onClick={() => removeColor(i)} className="text-muted hover:text-red-500 ms-1"><TrashIcon width={14} height={14} /></button>
             </div>
           ))}
         </div>
-        <div className="flex flex-wrap items-end gap-3 rounded-xl bg-brand-50 p-4">
-          <div>
-            <label className="mb-1 block text-xs font-medium">اللون</label>
-            <input type="color" value={newColor.hex} onChange={e => setNewColor({...newColor, hex: e.target.value})} className="h-10 w-20 rounded cursor-pointer border border-line" />
+
+        {/* إضافة لون مخصص */}
+        {showCustomColor && (
+          <div className="mb-6 flex flex-wrap items-end gap-3 rounded-xl border border-brand-200 p-4 bg-brand-50">
+            <div>
+              <label className="mb-1 block text-xs font-medium">اللون</label>
+              <input type="color" value={newColor.hex} onChange={e => setNewColor({...newColor, hex: e.target.value})} className="h-10 w-20 rounded cursor-pointer border border-line" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium">اسم اللون (عربي) *</label>
+              <input value={newColor.nameAr} onChange={e => setNewColor({...newColor, nameAr: e.target.value})} className="field py-1.5" placeholder="مثال: كحلي" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium">اسم اللون (إنجليزي)</label>
+              <input value={newColor.nameEn} onChange={e => setNewColor({...newColor, nameEn: e.target.value})} className="field py-1.5" placeholder="Navy" />
+            </div>
+            <button type="button" onClick={addCustomColor} className="btn btn-primary btn-sm mb-0.5">إضافة</button>
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium">اسم اللون (عربي)</label>
-            <input value={newColor.nameAr} onChange={e => setNewColor({...newColor, nameAr: e.target.value})} className="field py-1.5" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium">اسم اللون (إنجليزي)</label>
-            <input value={newColor.nameEn} onChange={e => setNewColor({...newColor, nameEn: e.target.value})} className="field py-1.5" />
-          </div>
-          <button type="button" onClick={addColor} className="btn btn-outline btn-sm mb-0.5"><PlusIcon width={16} height={16} /> إضافة</button>
+        )}
+
+        {/* شبكة الألوان الجاهزة */}
+        <p className="text-sm font-medium text-muted mb-3">اختر من الألوان الجاهزة (اضغط للإضافة):</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+          {PRESET_COLORS.map(c => {
+            const isSelected = form.colors.some(col => col.hex.toLowerCase() === c.hex.toLowerCase());
+            return (
+              <button
+                key={c.hex}
+                type="button"
+                onClick={() => addPresetColor(c)}
+                disabled={isSelected}
+                className={`flex items-center gap-2 rounded-lg border p-2 text-sm text-start transition-colors ${isSelected ? 'border-brand-500 bg-brand-50 opacity-50 cursor-not-allowed' : 'border-line hover:border-brand-300 hover:bg-brand-50'}`}
+              >
+                <span className="h-6 w-6 flex-shrink-0 rounded-full border border-black/10" style={{ backgroundColor: c.hex }} />
+                <span className="truncate">{c.nameAr}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -235,7 +293,6 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
         <h2 className="text-lg font-medium text-brand-900 border-b border-line pb-2 mb-4">صور المنتج</h2>
         
         <div className="mb-4 flex flex-wrap gap-4">
-          {/* الصور الموجودة */}
           {existingImages.map((img, i) => (
             <div key={img.key || i} className="relative h-24 w-20 rounded-lg overflow-hidden border border-line group">
               <img src={img.url} alt="" className="h-full w-full object-cover" />
@@ -244,7 +301,6 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
               </button>
             </div>
           ))}
-          {/* الصور الجديدة */}
           {newImages.map((img, i) => (
             <div key={i} className="relative h-24 w-20 rounded-lg overflow-hidden border border-line group">
               <img src={URL.createObjectURL(img)} alt="" className="h-full w-full object-cover" />

@@ -7,6 +7,7 @@ router.use('/auth', require('./auth.routes'));
 router.use('/settings', require('./settings.routes'));
 router.use('/categories', require('./category.routes'));
 router.use('/products', require('./product.routes'));
+router.use('/admin/orders', require('./admin.order.routes'));
 
 router.use('/orders', require('./order.routes'));
 

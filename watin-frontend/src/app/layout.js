@@ -37,11 +37,12 @@ export default async function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body>
+      
+      <body className="flex min-h-screen flex-col">
         <Providers initialLang={lang} initialSettings={settings}>
           <SkipLink lang={lang} />
           <Header />
-          <main id="main">{children}</main>
+          <main id="main" className="flex-1">{children}</main>
           <Footer />
         </Providers>
       </body>

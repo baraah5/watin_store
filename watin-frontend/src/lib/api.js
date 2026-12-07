@@ -83,3 +83,6 @@ export async function apiDelete(path, { signal } = {}) {
   if (!res.ok) throw new ApiError(data.message || 'Request failed', res.status);
   return data;
 }
+
+// Built full URL for an API path (for images and files)
+export const getApiUrl = (path) => `${API_URL}/api${path}`;
