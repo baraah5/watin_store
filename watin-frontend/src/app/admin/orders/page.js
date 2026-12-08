@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/components/Providers';
-import { apiGet } from '@/lib/api';
+import { apiGet, getApiUrl } from '@/lib/api';
 
 const STATUS_LABELS = {
   pending_payment_verification: 'بانتظار التحقق',
@@ -41,15 +41,20 @@ export default function AdminOrdersPage() {
 
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-semibold text-brand-900">إدارة الطلبات</h1>
-        <select value={filter} onChange={e => setFilter(e.target.value)} className="field w-auto bg-white">
-          <option value="">كل الطلبات</option>
-          <option value="pending_payment_verification">بانتظار التحقق</option>
-          <option value="payment_verified">تم التحقق</option>
-          <option value="processing">قيد التجهيز</option>
-          <option value="shipped">تم الشحن</option>
-          <option value="completed">مكتمل</option>
-          <option value="cancelled">ملغي</option>
-        </select>
+        <div className="flex items-center gap-4">
+          <a href={getApiUrl('/admin/orders/export/csv')} className="btn btn-outline btn-sm" download>
+            تصدير CSV
+          </a>
+          <select value={filter} onChange={e => setFilter(e.target.value)} className="field w-auto bg-white">
+            <option value="">كل الطلبات</option>
+            <option value="pending_payment_verification">بانتظار التحقق</option>
+            <option value="payment_verified">تم التحقق</option>
+            <option value="processing">قيد التجهيز</option>
+            <option value="shipped">تم الشحن</option>
+            <option value="completed">مكتمل</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+        </div>
       </div>
 
       {loading ? <p>Loading...</p> : (

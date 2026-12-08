@@ -11,6 +11,10 @@ router.use('/admin/orders', require('./admin.order.routes'));
 
 router.use('/orders', require('./order.routes'));
 
+router.use('/admin/dashboard', require('./admin.dashboard.routes'));
+
+router.use('/admin/settings', require('./admin.settings.routes'));
+
 // Admin
 router.use('/admin/categories', require('./category.routes').admin);
 router.use('/admin/products', require('./product.routes').admin);

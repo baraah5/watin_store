@@ -98,3 +98,26 @@ exports.getReceipt = catchAsync(async (req, res) => {
     throw new AppError('Receipt file missing from storage', 404);
   }
 });
+
+// تصدير الطلبات كملف CSV
+exports.exportOrders = catchAsync(async (req, res) => {
+  const orders = await Order.find().sort({ createdAt: -1 });
+
+  // العناوين (Headers) بالعربي
+  let csv = '\uFEFF'; // BOM عشان الإكسل يقرأ العربي صح
+  csv += 'رقم الطلب,اسم المشتري,رقم الهاتف,العنوان,الإجمالي,طريقة الدفع,الحالة,التاريخ\n';
+
+  orders.forEach(o => {
+    // تنظيف النصوص من الفواصل عشان الملف ميبوظش
+    const name = `"${o.buyer.fullName.replace(/"/g, '""')}"`;
+    const phone = `"${o.buyer.phone}"`;
+    const address = `"${o.buyer.address.replace(/"/g, '""').replace(/\n/g, ' ')}"`;
+    const date = new Date(o.createdAt).toLocaleDateString('en-GB'); // DD/MM/YYYY
+
+    csv += `${o.orderNumber},${name},${phone},${address},${o.totalAmount},${o.paymentMethod},${o.status},${date}\n`;
+  });
+
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="watin-orders.csv"');
+  res.status(200).send(csv);
+});
