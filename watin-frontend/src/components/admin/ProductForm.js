@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/components/Providers';
-import { apiGet, apiPost, apiPatch } from '@/lib/api';
+import { apiGet, apiPost, apiPatch, assetUrl } from '@/lib/api';
 import { PlusIcon, TrashIcon } from '@/components/Icons';
 import { useToast } from '@/context/ToastContext';
 
@@ -75,7 +75,6 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
 
   // إضافة لون جاهز
   const addPresetColor = (color) => {
-    // نتأكد إنه مش مضاف قبل كده
     if (form.colors.some(c => c.hex.toLowerCase() === color.hex.toLowerCase())) return;
     setForm(prev => ({ ...prev, colors: [...prev.colors, color] }));
   };
@@ -227,7 +226,7 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
         </div>
       </section>
 
-      {/* 3. الألوان (جديد) */}
+      {/* 3. الألوان */}
       <section className="rounded-2xl border border-line p-6 bg-white">
         <div className="flex justify-between items-center border-b border-line pb-2 mb-4">
           <h2 className="text-lg font-medium text-brand-900">الألوان المتوفرة</h2>
@@ -236,7 +235,6 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
           </button>
         </div>
 
-        {/* الألوان المضافة حالياً */}
         <div className="flex flex-wrap gap-3 mb-6">
           {form.colors.length === 0 && <p className="text-sm text-muted">لم يتم إضافة ألوان بعد.</p>}
           {form.colors.map((c, i) => (
@@ -248,7 +246,6 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
           ))}
         </div>
 
-        {/* إضافة لون مخصص */}
         {showCustomColor && (
           <div className="mb-6 flex flex-wrap items-end gap-3 rounded-xl border border-brand-200 p-4 bg-brand-50">
             <div>
@@ -267,7 +264,6 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
           </div>
         )}
 
-        {/* شبكة الألوان الجاهزة */}
         <p className="text-sm font-medium text-muted mb-3">اختر من الألوان الجاهزة (اضغط للإضافة):</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
           {PRESET_COLORS.map(c => {
@@ -293,9 +289,10 @@ export default function ProductForm({ initialData = null, isEditing = false }) {
         <h2 className="text-lg font-medium text-brand-900 border-b border-line pb-2 mb-4">صور المنتج</h2>
         
         <div className="mb-4 flex flex-wrap gap-4">
+          {/* الصور الموجودة - استخدمنا assetUrl عشان تظهر */}
           {existingImages.map((img, i) => (
             <div key={img.key || i} className="relative h-24 w-20 rounded-lg overflow-hidden border border-line group">
-              <img src={img.url} alt="" className="h-full w-full object-cover" />
+              <img src={assetUrl(img.url)} alt="" className="h-full w-full object-cover" />
               <button type="button" onClick={() => removeExistingImage(img.key)} className="absolute inset-0 bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <TrashIcon width={20} height={20} />
               </button>

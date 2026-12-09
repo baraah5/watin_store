@@ -4,6 +4,15 @@ import Link from 'next/link';
 import { useApp } from '@/components/Providers';
 import { apiGet } from '@/lib/api';
 
+const STATUS_LABELS = {
+  pending_payment_verification: 'admin.statusPending',
+  payment_verified: 'admin.statusVerified',
+  processing: 'admin.statusProcessing',
+  shipped: 'admin.statusShipped',
+  completed: 'admin.statusCompleted',
+  cancelled: 'admin.statusCancelled',
+};
+
 export default function AdminOrdersPage() {
   const { t, price } = useApp();
   const [orders, setOrders] = useState([]);
@@ -28,7 +37,7 @@ export default function AdminOrdersPage() {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      if (!res.ok) throw new Error(t('error.generic'));
+      if (!res.ok) throw new Error('تعذر تحميل الملف');
       
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
@@ -40,7 +49,7 @@ export default function AdminOrdersPage() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert(t('error.generic'));
+      alert('حدث خطأ أثناء تحميل الملف');
       console.error(err);
     }
   };
@@ -60,7 +69,7 @@ export default function AdminOrdersPage() {
         <h1 className="text-3xl font-semibold text-brand-900">{t('admin.orders')}</h1>
         <div className="flex items-center gap-4">
           <button onClick={handleExport} className="btn btn-outline btn-sm">
-            {t('admin.filterAll')} (CSV)
+            تصدير CSV
           </button>
           <select value={filter} onChange={e => setFilter(e.target.value)} className="field w-auto bg-white">
             <option value="">{t('admin.filterAll')}</option>
@@ -94,7 +103,8 @@ export default function AdminOrdersPage() {
                   <td className="p-4">{price(o.totalAmount)}</td>
                   <td className="p-4">
                     <span className="px-2 py-1 rounded-full text-xs font-medium bg-brand-100 text-brand-700">
-                      {t(`admin.status${o.status.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')}`) || o.status}
+                      {/* هنا استخدمنا STATUS_LABELS عشان يترجم صح */}
+                      {t(STATUS_LABELS[o.status]) || o.status}
                     </span>
                   </td>
                   <td className="p-4">
