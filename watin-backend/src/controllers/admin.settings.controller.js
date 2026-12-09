@@ -7,7 +7,6 @@ const storage = require('../services/storage');
 exports.getSettings = catchAsync(async (req, res) => {
   let s = await StoreSettings.findOne({ singleton: 'main' });
   if (!s) {
-    // لو مش موجودة، نعمل واحدة فاضية
     s = await StoreSettings.create({ singleton: 'main' });
   }
   res.json({ success: true, settings: s });
@@ -28,15 +27,23 @@ exports.updateSettings = catchAsync(async (req, res) => {
     }
   }
 
+  // تحديث اسم المتجر والعملة
   if (data.storeName) s.storeName = data.storeName;
   if (data.currency) s.currency = data.currency;
+  
+  // تحديث بيانات التواصل
   if (data.contact) s.contact = { ...s.contact, ...data.contact };
   
+  // تحديث طرق الدفع (المحافظ والحسابات)
   if (data.paymentMethods) {
     Object.keys(data.paymentMethods).forEach(key => {
-      if (s.paymentMethods[key]) {
-        // تحديث الحالة (enabled) والحساب (account)
-        s.paymentMethods[key] = { ...s.paymentMethods[key], ...data.paymentMethods[key] };
+      // تأكد إن المفتاح موجود في الموديل
+      if (s.paymentMethods[key] || key === 'jawwal_pay' || key === 'palpay' || key === 'bank_of_palestine') {
+        // دمج البيانات الجديدة مع القديمة (عشان نحافظ على التعليمات والاسم)
+        s.paymentMethods[key] = { 
+          ...(s.paymentMethods[key] || {}), 
+          ...data.paymentMethods[key] 
+        };
       }
     });
   }

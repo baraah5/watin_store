@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useApp } from '@/components/Providers';
 import { useCart } from '@/context/CartContext';
-import { apiGet, apiPost } from '@/lib/api';
+import { apiGet } from '@/lib/api';
 import { BagIcon, CheckIcon, ChevronIcon } from '@/components/Icons';
 
 export default function CheckoutPage() {
@@ -17,30 +17,33 @@ export default function CheckoutPage() {
   const [error, setError] = useState('');
   const [successOrder, setSuccessOrder] = useState(null);
   
-  // بيانات المشتري
   const [buyer, setBuyer] = useState({ fullName: '', phone: '', address: '' });
   
-  // الدفع
   const [paymentMethods, setPaymentMethods] = useState({});
   const [selectedMethod, setSelectedMethod] = useState('');
   const [receipt, setReceipt] = useState(null);
 
-  // جلب تعليمات الدفع
   useEffect(() => {
     if (items.length === 0 && !successOrder) {
       router.push('/cart');
       return;
     }
     
-    // بنجيب طرق الدفع من الرابط المخصص
-    apiGet('/settings/payment-methods?t=' + Date.now())
+    apiGet('/settings/payment-methods')
       .then((data) => {
         const methods = data.paymentMethods || {};
-        setPaymentMethods(methods);
+        const availableMethods = {};
+        Object.keys(methods).forEach(key => {
+          if (methods[key]?.enabled) {
+            availableMethods[key] = methods[key];
+          }
+        });
         
-        const availableMethods = Object.keys(methods).filter(k => methods[k]?.enabled);
-        if (availableMethods.length > 0) {
-          setSelectedMethod(availableMethods[0]);
+        setPaymentMethods(availableMethods);
+        
+        const keys = Object.keys(availableMethods);
+        if (keys.length > 0) {
+          setSelectedMethod(keys[0]);
         }
       })
       .catch((err) => {
@@ -66,8 +69,15 @@ export default function CheckoutPage() {
     formData.append('receipt', receipt);
 
     try {
-      const res = await apiPost('/orders', formData);
-      setSuccessOrder(res.order);
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/orders`, {
+        method: 'POST',
+        body: formData,
+      });
+      
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'حدث خطأ');
+
+      setSuccessOrder(data.order);
       clearCart();
     } catch (err) {
       setError(err.message || 'حدث خطأ أثناء إرسال الطلب');
@@ -76,7 +86,16 @@ export default function CheckoutPage() {
     }
   };
 
-  // شاشة النجاح
+  // دالة عشان تجيب النص، ولو مفيش، تجيب النص الافتراضي
+  const getInstructions = (methodKey, methodData) => {
+    if (methodData?.instructions?.ar) return pick(methodData.instructions);
+    // لو مفيش تعليمات، نعرض التعليمات الافتراضية دي
+    if (methodKey === 'jawwal_pay') return 'قم بتحويل المبلغ إلى رقم محفظة جوال باي التالي:';
+    if (methodKey === 'palpay') return 'أرسل المبلغ عبر PalPay إلى رقم الجوال التالي:';
+    if (methodKey === 'bank_of_palestine') return 'قم بإيداع المبلغ في الحساب البنكي التالي:';
+    return '';
+  };
+
   if (successOrder) {
     return (
       <div className="container-page py-24 text-center">
@@ -96,7 +115,6 @@ export default function CheckoutPage() {
     <div className="container-page py-12 max-w-3xl">
       <h1 className="mb-8 text-3xl font-semibold text-brand-900 text-center">{t('checkout.title')}</h1>
 
-      {/* Stepper */}
       <div className="mb-10 flex items-center justify-between relative">
         <div className="absolute left-0 top-1/2 -z-10 h-0.5 w-full -translate-y-1/2 bg-line" />
         {[1, 2, 3].map((num) => (
@@ -114,7 +132,6 @@ export default function CheckoutPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
-        {/* الخطوة 1: بيانات التوصيل */}
         {step === 1 && (
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2">
             <div>
@@ -138,47 +155,43 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        {/* الخطوة 2: طريقة الدفع */}
         {step === 2 && (
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2">
             <h2 className="text-lg font-medium">{t('checkout.selectPayment')}</h2>
             
-            {Object.keys(paymentMethods).filter(k => paymentMethods[k]?.enabled).length === 0 ? (
+            {Object.keys(paymentMethods).length === 0 ? (
               <p className="text-red-500">لا توجد طرق دفع متاحة حالياً.</p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-3">
-                {Object.keys(paymentMethods)
-                  .filter((key) => paymentMethods[key]?.enabled)
-                  .map((key) => {
-                    // خريطة لأسماء طرق الدفع
-                    const methodNames = {
-                      jawwal_pay: 'Jawwal Pay (جوال باي)',
-                      palpay: 'PalPay (بال باي)',
-                      paypal: 'PalPay (بال باي)',
-                      bank_of_palestine: 'Bank of Palestine (بنك فلسطين)',
-                    };
-                    const displayName = methodNames[key] || key.replace(/_/g, ' ');
+                {Object.keys(paymentMethods).map((key) => {
+                  const methodNames = {
+                    jawwal_pay: 'Jawwal Pay (جوال باي)',
+                    palpay: 'PalPay (بال باي)',
+                    bank_of_palestine: 'Bank of Palestine (بنك فلسطين)',
+                  };
+                  const displayName = methodNames[key] || key.replace(/_/g, ' ');
 
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setSelectedMethod(key)}
-                        className={`flex flex-col items-center justify-center rounded-xl border p-4 text-center transition-all ${
-                          selectedMethod === key ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-line hover:border-brand-300'
-                        }`}
-                      >
-                        <span className="font-medium text-sm">{displayName}</span>
-                      </button>
-                    );
-                  })}
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setSelectedMethod(key)}
+                      className={`flex flex-col items-center justify-center rounded-xl border p-4 text-center transition-all ${
+                        selectedMethod === key ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-line hover:border-brand-300'
+                      }`}
+                    >
+                      <span className="font-medium text-sm">{displayName}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
 
             {selectedMethod && paymentMethods[selectedMethod] && (
               <div className="mt-4 rounded-xl bg-brand-50 p-4 text-sm">
                 <p className="font-semibold text-brand-900 mb-2">{t('checkout.payInstructions')}:</p>
-                <p className="text-ink mb-2">{pick(paymentMethods[selectedMethod].instructions)}</p>
+                {/* هنا بنستخدم الدالة اللي بتجيب التعليمات */}
+                <p className="text-ink mb-2">{getInstructions(selectedMethod, paymentMethods[selectedMethod])}</p>
                 {paymentMethods[selectedMethod].account && (
                   <p className="font-mono bg-white p-2 rounded border border-line inline-block" dir="ltr">
                     {paymentMethods[selectedMethod].account}
@@ -197,7 +210,6 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        {/* الخطوة 3: رفع الإيصال */}
         {step === 3 && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
             <div className="rounded-xl border-2 border-dashed border-line p-8 text-center hover:bg-brand-50/50 transition-colors">
@@ -213,7 +225,6 @@ export default function CheckoutPage() {
               {receipt && <p className="mt-4 text-sm font-medium text-green-600">✓ {receipt.name}</p>}
             </div>
 
-            {/* ملخص سريع */}
             <div className="rounded-xl bg-brand-50 p-4 flex justify-between items-center font-bold text-lg">
               <span>{t('cart.total')}</span>
               <span>{price(totalPrice)}</span>

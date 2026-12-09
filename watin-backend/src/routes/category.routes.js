@@ -8,9 +8,9 @@ router.get('/', c.listPublic);
 
 module.exports = router;
 
-// Admin router (mounted at /api/admin/categories)
+// Admin router
 const admin = require('express').Router();
-// admin.use(protect, restrictTo('admin')); // معطل مؤقتاً للتطوير
+admin.use(protect, restrictTo('admin')); // <--- شيلنا الكومنت
 admin.get('/', c.listAdmin);
 admin.post('/', productImages.single('image'), c.create);
 admin.patch('/:id', productImages.single('image'), c.update);

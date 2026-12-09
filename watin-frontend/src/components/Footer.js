@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useApp } from './Providers';
 import { PhoneIcon } from './Icons';
 
@@ -12,12 +13,16 @@ export default function Footer() {
         <div>
           <p className="font-display text-xl font-semibold text-brand-900">{pick(settings.storeName)}</p>
           <p className="mt-1 max-w-xs text-sm text-muted">{t('hero.tagline')}</p>
+          <div className="mt-4 flex gap-4 text-sm text-muted">
+            <Link href="/privacy" className="hover:text-brand-700 transition">{t('footer.privacy') || 'سياسة الخصوصية'}</Link>
+            {/* رابط لوحة التحكم مخفي شوية عشان ميبقاش مزعج للزوار */}
+            <Link href="/admin/dashboard" className="hover:text-brand-700 transition text-xs opacity-50">لوحة التحكم</Link>
+          </div>
         </div>
 
         <div>
           <h2 className="text-base text-brand-900">{t('footer.contact')}</h2>
           <ul className="mt-2 space-y-2 text-sm text-ink">
-            {/* عرض الموقع (غزة، فلسطين) */}
             <li className="flex items-center gap-2 text-muted">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -33,7 +38,6 @@ export default function Footer() {
               </li>
             )}
             {c.email && <li><a href={`mailto:${c.email}`} className="hover:text-brand-700">{c.email}</a></li>}
-            {/* {c.address && <li>{c.address}</li>} */}
           </ul>
         </div>
       </div>

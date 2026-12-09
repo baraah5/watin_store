@@ -35,10 +35,12 @@ export default function AdminProductsPage() {
   return (
     <div className="container-page py-12">
       {/* شريط التنقل */}
-      <div className="flex gap-6 mb-8 border-b border-line pb-4">
-        <Link href="/admin/products" className="font-medium text-brand-700 border-b-2 border-brand-700 pb-4 -mb-4">المنتجات</Link>
-        <Link href="/admin/categories" className="font-medium text-muted hover:text-brand-700 transition">التصنيفات</Link>
-        <Link href="/admin/orders" className="font-medium text-muted hover:text-brand-700 transition">الطلبات</Link>
+      <div className="flex gap-6 mb-8 border-b border-line pb-4 overflow-x-auto whitespace-nowrap">
+        <Link href="/admin/dashboard" className="font-medium text-muted hover:text-brand-700 transition">{t('admin.dashboard')}</Link>
+        <Link href="/admin/products" className="font-medium text-brand-700 border-b-2 border-brand-700 pb-4 -mb-4">{t('admin.products')}</Link>
+        <Link href="/admin/categories" className="font-medium text-muted hover:text-brand-700 transition">{t('admin.categories')}</Link>
+        <Link href="/admin/orders" className="font-medium text-muted hover:text-brand-700 transition">{t('admin.orders')}</Link>
+        <Link href="/admin/settings" className="font-medium text-muted hover:text-brand-700 transition">{t('admin.settings')}</Link>
       </div>
 
       <div className="flex justify-between items-center mb-8">
@@ -48,15 +50,15 @@ export default function AdminProductsPage() {
         </Link>
       </div>
 
-      {loading ? <p>Loading...</p> : (
+      {loading ? <p>{t('admin.loading')}</p> : (
         <div className="overflow-x-auto rounded-2xl border border-line">
           <table className="w-full text-sm text-start">
             <thead className="bg-brand-50 text-brand-900 border-b border-line">
               <tr>
-                <th className="p-4 text-start">Product</th>
-                <th className="p-4 text-start">Price</th>
-                <th className="p-4 text-start">Status</th>
-                <th className="p-4 text-start">Actions</th>
+                <th className="p-4 text-start">{t('admin.productName')}</th>
+                <th className="p-4 text-start">{t('admin.price')}</th>
+                <th className="p-4 text-start">{t('admin.status')}</th>
+                <th className="p-4 text-start">{t('admin.actionsCol')}</th>
               </tr>
             </thead>
             <tbody>
@@ -71,7 +73,7 @@ export default function AdminProductsPage() {
                   <td className="p-4">{price(p.price)}</td>
                   <td className="p-4">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${p.isPublished ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
-                      {p.isPublished ? 'Published' : 'Draft'}
+                      {p.isPublished ? t('admin.publish') : t('admin.unpublish')}
                     </span>
                   </td>
                   <td className="p-4 flex gap-3 items-center">
