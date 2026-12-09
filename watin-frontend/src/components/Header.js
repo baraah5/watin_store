@@ -49,14 +49,14 @@ export default function Header() {
         </nav>
 
         {/* Search Bar */}
-        <div className="hidden md:flex flex-1 max-w-md relative mx-4">
+        {/* <div className="hidden md:flex flex-1 max-w-md relative mx-4">
           <input
             type="search"
             placeholder={t('search.placeholder')}
             className="w-full rounded-full bg-brand-50 px-5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-300"
           />
           <SearchIcon className="absolute end-4 top-1/2 -translate-y-1/2 text-muted" width={18} height={18} />
-        </div>
+        </div> */}
 
         {/* Icons & Actions */}
         <div className="flex items-center gap-4">
