@@ -34,23 +34,30 @@ export default function CheckoutPage() {
         const methods = data.paymentMethods || {};
         const availableMethods = {};
         Object.keys(methods).forEach(key => {
-          if (methods[key]?.enabled) {
-            availableMethods[key] = methods[key];
-          }
+          if (methods[key]?.enabled) availableMethods[key] = methods[key];
         });
         
         setPaymentMethods(availableMethods);
-        
         const keys = Object.keys(availableMethods);
-        if (keys.length > 0) {
-          setSelectedMethod(keys[0]);
-        }
+        if (keys.length > 0) setSelectedMethod(keys[0]);
       })
       .catch((err) => {
         console.error(err);
         setError('تعذر تحميل طرق الدفع. تأكد من تشغيل الخادم.');
       });
   }, [items.length, router, successOrder]);
+
+  // التحقق من صحة البيانات في الخطوة الأولى
+  const isStep1Valid = 
+    buyer.fullName.trim().length > 0 && 
+    buyer.phone.trim().length === 10 && 
+    buyer.address.trim().length > 0;
+
+  // التحقق من رقم الجوال (أرقام فقط)
+  const handlePhoneChange = (e) => {
+    const val = e.target.value.replace(/\D/g, ''); // مسح أي حروف أو رموز
+    setBuyer({ ...buyer, phone: val });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -84,16 +91,6 @@ export default function CheckoutPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  // دالة عشان تجيب النص، ولو مفيش، تجيب النص الافتراضي
-  const getInstructions = (methodKey, methodData) => {
-    if (methodData?.instructions?.ar) return pick(methodData.instructions);
-    // لو مفيش تعليمات، نعرض التعليمات الافتراضية دي
-    if (methodKey === 'jawwal_pay') return 'قم بتحويل المبلغ إلى رقم محفظة جوال باي التالي:';
-    if (methodKey === 'palpay') return 'أرسل المبلغ عبر PalPay إلى رقم الجوال التالي:';
-    if (methodKey === 'bank_of_palestine') return 'قم بإيداع المبلغ في الحساب البنكي التالي:';
-    return '';
   };
 
   if (successOrder) {
@@ -132,22 +129,31 @@ export default function CheckoutPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
+        {/* الخطوة 1: بيانات التوصيل */}
         {step === 1 && (
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2">
             <div>
-              <label className="mb-1 block text-sm font-medium">{t('checkout.name')}</label>
-              <input required type="text" value={buyer.fullName} onChange={(e) => setBuyer({ ...buyer, fullName: e.target.value })} className="field" />
+              <label className="mb-1 block text-sm font-medium">{t('checkout.name')} <span className="text-red-500">*</span></label>
+              <input required type="text" value={buyer.fullName} onChange={(e) => setBuyer({ ...buyer, fullName: e.target.value })} className="field" placeholder="الاسم الثلاثي" />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">{t('checkout.phone')}</label>
-              <input required type="tel" dir="ltr" value={buyer.phone} onChange={(e) => setBuyer({ ...buyer, phone: e.target.value })} className="field" />
+              <label className="mb-1 block text-sm font-medium">{t('checkout.phone')} <span className="text-red-500">*</span></label>
+              <input required type="tel" dir="ltr" maxLength={10} value={buyer.phone} onChange={handlePhoneChange} className="field" placeholder="05XXXXXXXX" />
+              {buyer.phone.length > 0 && buyer.phone.length < 10 && (
+                <p className="mt-1 text-xs text-red-500">رقم الجوال يجب أن يكون 10 أرقام</p>
+              )}
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">{t('checkout.address')}</label>
-              <textarea required rows={3} value={buyer.address} onChange={(e) => setBuyer({ ...buyer, address: e.target.value })} className="field rounded-2xl resize-none" />
+              <label className="mb-1 block text-sm font-medium">{t('checkout.address')} <span className="text-red-500">*</span></label>
+              <textarea required rows={3} value={buyer.address} onChange={(e) => setBuyer({ ...buyer, address: e.target.value })} className="field rounded-2xl resize-none" placeholder="المدينة، الشارع، رقم المنزل أو أي علامة مميزة" />
             </div>
             <div className="pt-4 flex justify-end">
-              <button type="button" onClick={() => setStep(2)} disabled={!buyer.fullName || !buyer.phone || !buyer.address} className="btn btn-primary px-8">
+              <button 
+                type="button" 
+                onClick={() => setStep(2)} 
+                disabled={!isStep1Valid} 
+                className="btn btn-primary px-8 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 {t('checkout.next')}
                 <ChevronIcon width={16} height={16} className="rtl:rotate-180" />
               </button>
@@ -155,6 +161,7 @@ export default function CheckoutPage() {
           </div>
         )}
 
+        {/* الخطوة 2: طريقة الدفع */}
         {step === 2 && (
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2">
             <h2 className="text-lg font-medium">{t('checkout.selectPayment')}</h2>
@@ -190,8 +197,7 @@ export default function CheckoutPage() {
             {selectedMethod && paymentMethods[selectedMethod] && (
               <div className="mt-4 rounded-xl bg-brand-50 p-4 text-sm">
                 <p className="font-semibold text-brand-900 mb-2">{t('checkout.payInstructions')}:</p>
-                {/* هنا بنستخدم الدالة اللي بتجيب التعليمات */}
-                <p className="text-ink mb-2">{getInstructions(selectedMethod, paymentMethods[selectedMethod])}</p>
+                <p className="text-ink mb-2">{pick(paymentMethods[selectedMethod].instructions)}</p>
                 {paymentMethods[selectedMethod].account && (
                   <p className="font-mono bg-white p-2 rounded border border-line inline-block" dir="ltr">
                     {paymentMethods[selectedMethod].account}
@@ -210,11 +216,12 @@ export default function CheckoutPage() {
           </div>
         )}
 
+        {/* الخطوة 3: رفع الإيصال */}
         {step === 3 && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
             <div className="rounded-xl border-2 border-dashed border-line p-8 text-center hover:bg-brand-50/50 transition-colors">
               <BagIcon width={48} height={48} className="mx-auto text-brand-300 mb-4" />
-              <h3 className="text-lg font-medium mb-2">{t('checkout.uploadReceipt')}</h3>
+              <h3 className="text-lg font-medium mb-2">{t('checkout.uploadReceipt')} <span className="text-red-500">*</span></h3>
               <p className="text-sm text-muted mb-4">{t('checkout.uploadNote')}</p>
               <input
                 type="file"
