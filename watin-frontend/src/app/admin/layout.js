@@ -22,14 +22,15 @@ export default function AdminLayout({ children }) {
     if (!token) {
       // لو مفيش توكن، بنوديه يسجل دخول
       router.replace('/admin/login');
+      // مش بنغير isChecking عشان الصفحة متعرضش المحتوى أبداً
     } else {
       // لو في توكن، بنسمح له بالدخول
       setIsAuthorized(true);
+      setIsChecking(false);
     }
-    setIsChecking(false);
   }, [router, pathname]);
 
-  // لو لسا بنتحقق، بنعرض شاشة تحميل بسيطة
+  // لو لسا بنتحقق، بنعرض شاشة تحميل بسيطة (ومش هنعرض المحتوى)
   if (isChecking) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -38,7 +39,7 @@ export default function AdminLayout({ children }) {
     );
   }
 
-  // لو مش مصرح له، مش بنعرض أي حاجة (عشان بيتم تحويله)
+  // لو مش مصرح له، مش بنعرض أي حاجة (لأننا بنحوله لصفحة تسجيل الدخول)
   if (!isAuthorized) {
     return null;
   }
